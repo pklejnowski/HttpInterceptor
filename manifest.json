@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "Request Modifier (API test)",
+  "version": "1.0.0",
+  "description": "Modyfikuje wychodzące requesty (fetch/XHR) — query string, body i nagłówki — dla wskazanych URL-i. Narzędzie do testowania własnego API.",
+  "minimum_chrome_version": "111",
+  "permissions": ["storage"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Request Modifier",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["interceptor.js"],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": true
+    },
+    {
+      "matches": ["<all_urls>"],
+      "js": ["bridge.js"],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ]
+}

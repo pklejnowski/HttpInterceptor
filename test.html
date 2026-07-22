@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Request Modifier — strona testowa</title>
+    <style>
+      body { font-family: system-ui, sans-serif; max-width: 640px; margin: 30px auto; padding: 0 16px; }
+      button { padding: 8px 14px; margin: 4px 6px 4px 0; cursor: pointer; }
+      pre { background: #111; color: #0f0; padding: 12px; border-radius: 8px; overflow: auto; min-height: 40px; }
+      code { background: #eee; padding: 1px 5px; border-radius: 4px; }
+      h2 { margin-top: 28px; }
+    </style>
+  </head>
+  <body>
+    <h1>Request Modifier — test</h1>
+    <p>
+      Ustaw regułę np. na wzorzec <code>httpbin.org</code>, dodaj query
+      <code>injected=1</code> i body-merge <code>{ "extra": true }</code>, a potem
+      klikaj przyciski. W wyniku (odpowiedź httpbin) zobaczysz, co realnie poszło
+      na serwer — czyli już po modyfikacji.
+    </p>
+
+    <h2>fetch (POST, JSON)</h2>
+    <button id="fetchPost">Wyślij fetch POST</button>
+
+    <h2>fetch (GET z query)</h2>
+    <button id="fetchGet">Wyślij fetch GET</button>
+
+    <h2>XMLHttpRequest (POST)</h2>
+    <button id="xhrPost">Wyślij XHR POST</button>
+
+    <h2>Wynik</h2>
+    <pre id="out">—</pre>
+
+    <script>
+      const out = document.getElementById("out");
+      const show = (label, data) => {
+        out.textContent = label + "\n" + JSON.stringify(data, null, 2);
+      };
+      const fail = (e) => (out.textContent = "Błąd: " + e);
+
+      // httpbin odbija to, co dostał — świetne do podglądu zmodyfikowanego requestu.
+      document.getElementById("fetchPost").addEventListener("click", () => {
+        fetch("https://httpbin.org/post?source=fetch", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: "oryginał", role: "user" }),
+        })
+          .then((r) => r.json())
+          .then((d) => show("fetch POST — serwer zobaczył:", { url: d.url, json: d.json, args: d.args, headers: d.headers }))
+          .catch(fail);
+      });
+
+      document.getElementById("fetchGet").addEventListener("click", () => {
+        fetch("https://httpbin.org/get?page=1")
+          .then((r) => r.json())
+          .then((d) => show("fetch GET — serwer zobaczył:", { url: d.url, args: d.args }))
+          .catch(fail);
+      });
+
+      document.getElementById("xhrPost").addEventListener("click", () => {
+        const xhr = new XMLHttpRequest();
+        xhr.open("POST", "https://httpbin.org/post?source=xhr");
+        xhr.setRequestHeader("Content-Type", "application/json");
+        xhr.onload = () => {
+          try {
+            const d = JSON.parse(xhr.responseText);
+            show("XHR POST — serwer zobaczył:", { url: d.url, json: d.json, args: d.args });
+          } catch (e) {
+            fail(e);
+          }
+        };
+        xhr.onerror = () => fail("network");
+        xhr.send(JSON.stringify({ name: "oryginał", role: "user" }));
+      });
+    </script>
+  </body>
+</html>

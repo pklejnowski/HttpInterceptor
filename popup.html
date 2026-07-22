@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Request Modifier</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <div class="title-row">
+        <h1>Request Modifier</h1>
+        <div class="hd-right">
+          <button id="openTab" class="tab-btn" title="Otwórz w pełnej karcie (bez limitu wysokości)">⤢ Karta</button>
+          <button id="openWindow" class="tab-btn" title="Otwórz w osobnym oknie">⧉ Okno</button>
+          <label class="switch" title="Włącz/wyłącz wszystkie reguły">
+            <input type="checkbox" id="globalEnabled" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+      <p class="subtitle">Modyfikuje wychodzące <code>fetch</code> / <code>XHR</code> dla wskazanych URL-i.</p>
+    </header>
+
+    <!-- Lista reguł -->
+    <section id="listView">
+      <div id="rulesList"></div>
+      <div id="emptyState" class="empty hidden">
+        Brak reguł. Dodaj pierwszą, aby zacząć modyfikować requesty.
+      </div>
+      <button id="addRuleBtn" class="btn primary full">+ Dodaj regułę</button>
+    </section>
+
+    <!-- Edytor reguły -->
+    <section id="editView" class="hidden">
+      <div class="field">
+        <label for="f-name">Nazwa</label>
+        <input type="text" id="f-name" placeholder="np. Test tworzenia użytkownika" />
+      </div>
+
+      <div class="field">
+        <label for="f-pattern">Wzorzec URL <span class="hint">(dopasowanie decyduje, które requesty modyfikować)</span></label>
+        <input type="text" id="f-pattern" placeholder="np. api.example.com/users" />
+      </div>
+
+      <div class="field row methods-row">
+        <div class="col">
+          <label for="f-matchtype">Dopasowanie</label>
+          <select id="f-matchtype">
+            <option value="substring">Zawiera tekst</option>
+            <option value="regex">Wyrażenie regularne</option>
+          </select>
+        </div>
+        <div class="col">
+          <label>Metody <span class="hint">(puste = wszystkie)</span></label>
+          <div class="methods" id="f-methods">
+            <label><input type="checkbox" value="GET" /> GET</label>
+            <label><input type="checkbox" value="POST" /> POST</label>
+            <label><input type="checkbox" value="PUT" /> PUT</label>
+            <label><input type="checkbox" value="PATCH" /> PATCH</label>
+            <label><input type="checkbox" value="DELETE" /> DELETE</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="field interactive-box">
+        <label class="inline"><input type="checkbox" id="f-interactive" /> Tryb interaktywny — edytuj przed wysłaniem</label>
+        <div class="hint">Okno na stronie pozwoli zmienić URL/nagłówki/body przy każdym wywołaniu.</div>
+      </div>
+
+      <div class="field row">
+        <div class="col">
+          <label for="f-query">Query string</label>
+          <div class="hint"><code>klucz=wartość</code> ustawia, <code>-klucz</code> usuwa</div>
+          <textarea id="f-query" rows="2" placeholder="page=1&#10;-token"></textarea>
+        </div>
+        <div class="col">
+          <label for="f-headers">Nagłówki</label>
+          <div class="hint"><code>Nazwa: wartość</code> ustawia, <code>-Nazwa</code> usuwa</div>
+          <textarea id="f-headers" rows="2" placeholder="X-Debug: 1"></textarea>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="f-bodymode">Body</label>
+        <select id="f-bodymode">
+          <option value="none">Bez zmian</option>
+          <option value="merge">Scal z JSON (nadpisz/dodaj pola)</option>
+          <option value="replace">Zastąp całe body</option>
+        </select>
+        <textarea id="f-body" rows="4" class="hidden" placeholder='{ "role": "admin" }'></textarea>
+        <div class="hint" id="body-hint"></div>
+      </div>
+
+      <details class="collapse">
+        <summary>Modyfikacja odpowiedzi (Response)</summary>
+        <div class="field interactive-box">
+          <label class="inline"><input type="checkbox" id="f-respinteractive" /> Edytuj odpowiedź przed przekazaniem do aplikacji <span class="hint">(interaktywnie — fetch i XHR)</span></label>
+        </div>
+        <div class="field row">
+          <div class="col">
+            <label for="f-respstatus">Status HTTP <span class="hint">(override, opcjonalny)</span></label>
+            <input type="text" id="f-respstatus" placeholder="np. 500" />
+          </div>
+          <div class="col">
+            <label for="f-respmode">Body odpowiedzi</label>
+            <select id="f-respmode">
+              <option value="none">Bez zmian</option>
+              <option value="merge">Scal z JSON</option>
+              <option value="replace">Zastąp całość</option>
+            </select>
+          </div>
+        </div>
+        <textarea id="f-respbody" rows="4" class="hidden" placeholder='{ "ok": true }'></textarea>
+        <div class="hint" id="respbody-hint"></div>
+
+        <div class="field">
+          <label for="f-respheaders">Nagłówki odpowiedzi <span class="hint">— <code>Nazwa: wartość</code> / <code>-Nazwa</code> (fetch; XHR tylko interaktywnie)</span></label>
+          <textarea id="f-respheaders" rows="2" placeholder="X-From-Modifier: 1"></textarea>
+        </div>
+      </details>
+
+      <div class="actions">
+        <button id="clearBtn" class="btn" title="Wyczyść wszystkie modyfikacje (poza nazwą i URL-em)">Wyczyść</button>
+        <button id="cancelBtn" class="btn">Anuluj</button>
+        <button id="saveBtn" class="btn primary">Zapisz</button>
+      </div>
+    </section>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
