@@ -159,7 +159,9 @@ rozszerzenie, i użyj przycisków, by wysłać przykładowe `fetch`/`XHR`. W kon
 1. `powershell -ExecutionPolicy Bypass -File scripts/build-zip.ps1` tworzy `dist/inflight-<wersja>.zip`
    z samymi plikami rozszerzenia.
 2. Teksty do formularza sklepu (opis, single purpose, uzasadnienia uprawnień) są w `store/listing.md`.
-3. Polityka prywatności: `PRIVACY.md`. Sklep wymaga publicznego linku do niej.
+3. Polityka prywatności: `PRIVACY.md`. Publiczna kopia, podlinkowana w sklepie, leży w repo
+   [ChromeWebStorePrivacy](https://github.com/pklejnowski/ChromeWebStorePrivacy/blob/main/inflight/privacy-policy.md).
+   Po zmianie aktualizuj oba pliki.
 
 Przed każdą kolejną wersją podbij `version` w `manifest.json`.
 

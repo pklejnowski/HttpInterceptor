@@ -35,10 +35,15 @@ Available in English and Polish.
 
 If the extension saves you time, you can support its development at https://ko-fi.com/pikej
 
-**Privacy policy URL:** a public link to `PRIVACY.md` (for example the file on GitHub or a GitHub Pages page).
+**Privacy policy URL:** https://github.com/pklejnowski/ChromeWebStorePrivacy/blob/main/inflight/privacy-policy.md
+(a copy of `PRIVACY.md`: update both together).
 
-**Screenshots:** 1280×800 or 640×400, at least one. Suggested: the rule list, the rule editor, the manual edit
-window on a page.
+**Screenshots** (1280×800, in `store/screenshots/`, upload in this order):
+
+1. `inflight-1.png`: the rule list with sample rules.
+2. `inflight-2.png`: request changes (query, headers, merged JSON body).
+3. `inflight-3.png`: response changes (status 500, replaced body).
+4. `inflight-4.png`: the manual edit window on a page.
 
 ## Privacy practices tab
 
