@@ -156,27 +156,23 @@
 
       const meta = document.createElement("div");
       meta.className = "rule-meta";
-      if (r.interactive) {
-        const tag = document.createElement("span");
-        tag.className = "tag interactive";
-        tag.textContent = t("tag.interactive");
-        meta.appendChild(tag);
-      }
       const tags = [];
       tags.push(r.methods && r.methods.length ? r.methods.join(" ") : t("tag.allMethods"));
+      if (r.interactive) tags.push({ text: t("tag.reqEdit"), edit: true });
       if (r.queryParams && r.queryParams.length) tags.push(t("tag.query", { n: r.queryParams.length }));
       if (r.headers && r.headers.length) tags.push(t("tag.headers", { n: r.headers.length }));
       if (r.bodyMode === "merge") tags.push(t("tag.bodyMerge"));
       if (r.bodyMode === "replace") tags.push(t("tag.bodyReplace"));
+      if (r.respInteractive) tags.push({ text: t("tag.respEdit"), edit: true });
       if (r.respStatus && String(r.respStatus).trim()) tags.push(t("tag.respStatus", { s: r.respStatus }));
       if (r.respMode === "merge") tags.push(t("tag.respBodyMerge"));
       if (r.respMode === "replace") tags.push(t("tag.respBodyReplace"));
       if (r.respHeaders && r.respHeaders.length) tags.push(t("tag.respHeaders", { n: r.respHeaders.length }));
-      if (r.respInteractive) tags.push(t("tag.respEdit"));
-      tags.forEach((t) => {
+      // manual editing modes stand out in blue
+      tags.forEach((item) => {
         const tag = document.createElement("span");
-        tag.className = "tag";
-        tag.textContent = t;
+        tag.className = item.edit ? "tag edit" : "tag";
+        tag.textContent = item.edit ? item.text : item;
         meta.appendChild(tag);
       });
 
