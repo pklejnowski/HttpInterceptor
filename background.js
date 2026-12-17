@@ -1,13 +1,15 @@
 /*
  * background.js — service worker.
- * Rysuje ikonę rozszerzenia na zielono, gdy Modifier jest aktywny
+ * Rysuje ikonę rozszerzenia w kolorze (gradient), gdy rozszerzenie jest aktywne
  * (globalnie włączony) ORAZ istnieje co najmniej jedna włączona reguła.
  * W przeciwnym razie ikona jest szara. Ikona generowana jest w locie
  * (OffscreenCanvas), więc nie potrzeba plików graficznych.
  */
 
 const SIZES = [16, 32, 48, 128];
-const GREEN = "#16a34a";
+// active state: the same teal-to-blue gradient as the icons/ PNG files
+const ACTIVE_FROM = "#14b8a6";
+const ACTIVE_TO = "#3b82f6";
 const GRAY = "#59616c";
 
 function roundRectPath(ctx, x, y, w, h, r) {
@@ -29,7 +31,12 @@ function renderIcon(size, active) {
   const s = size;
   const canvas = new OffscreenCanvas(s, s);
   const ctx = canvas.getContext("2d");
-  const bg = active ? GREEN : GRAY;
+  let bg = GRAY;
+  if (active) {
+    bg = ctx.createLinearGradient(0, 0, s, s);
+    bg.addColorStop(0, ACTIVE_FROM);
+    bg.addColorStop(1, ACTIVE_TO);
+  }
 
   ctx.clearRect(0, 0, s, s);
 

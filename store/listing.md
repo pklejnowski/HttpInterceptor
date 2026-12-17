@@ -27,8 +27,8 @@ Create a rule for a URL (plain text or a regular expression) and pick what to ch
 - Response: change the HTTP status, the headers and the body before the app reads it.
 
 Turn on manual editing and a window appears on the page for every matching request. You can edit the URL, headers
-and body of that one call before it is sent, or the response before the app gets it. This is handy for trying many
-variants of a request quickly.
+and body of that one call before it is sent, or the response before the app gets it. Values set by your rule
+are highlighted. This is handy for trying many variants of a request quickly.
 
 Works with requests the page makes through fetch and XMLHttpRequest. Rules are stored only in your browser.
 Available in English and Polish.
@@ -44,6 +44,36 @@ If the extension saves you time, you can support its development at https://ko-f
 2. `inflight-2.png`: request changes (query, headers, merged JSON body).
 3. `inflight-3.png`: response changes (status 500, replaced body).
 4. `inflight-4.png`: the manual edit window on a page.
+
+## Polish listing
+
+In the Store listing tab, add the language "Polish" and fill it in. The name and summary come from
+`_locales/pl/messages.json`.
+
+**Nazwa:** Inflight: edycja requestów i odpowiedzi API
+
+**Krótki opis** (z manifestu): Zmienia wychodzące requesty fetch/XHR i ich odpowiedzi (query, nagłówki, body, status)
+dla wskazanych URL-i. Do testów własnego API.
+
+**Opis:**
+
+Inflight pozwala zmienić to, co strona wysyła do Twojego API i co od niego dostaje. Bez zmian w kodzie aplikacji i bez konfigurowania proxy.
+
+Utwórz regułę dla adresu URL (zwykły tekst albo wyrażenie regularne) i wybierz, co zmienić:
+
+- Parametry query: dodaj, zmień albo usuń.
+- Nagłówki requestu: ustaw albo usuń.
+- Body requestu: scal pola z JSON-em albo zastąp całe body.
+- Odpowiedź: zmień status HTTP, nagłówki i body, zanim aplikacja je odczyta.
+
+Włącz ręczną edycję, a przy każdym pasującym requeście na stronie pojawi się okno. Możesz w nim poprawić URL, nagłówki i body tego jednego wywołania przed wysłaniem albo odpowiedź, zanim trafi do aplikacji. Wartości ustawione przez regułę są podświetlone. To szybki sposób na sprawdzenie wielu wariantów requestu.
+
+Działa z requestami wysyłanymi przez fetch i XMLHttpRequest. Reguły są zapisane tylko w Twojej przeglądarce. Interfejs po polsku i angielsku.
+
+Jeśli rozszerzenie oszczędza Ci czas, możesz wesprzeć jego rozwój: https://ko-fi.com/pikej
+
+**Zrzuty ekranu** (1280×800, w `store/screenshots/`, w tej kolejności): `inflight-pl-1.png`, `inflight-pl-2.png`,
+`inflight-pl-3.png`, `inflight-pl-4.png`.
 
 ## Privacy practices tab
 
