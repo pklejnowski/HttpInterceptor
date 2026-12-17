@@ -17,15 +17,71 @@
   if (window.__REQMOD_INSTALLED__) return;
   window.__REQMOD_INSTALLED__ = true;
 
-  const STATE = { rules: [], enabled: true };
+  const STATE = { rules: [], enabled: true, lang: "en" };
 
   window.addEventListener("__REQMOD_RULES__", function (e) {
     try {
       const data = JSON.parse(e.detail);
       STATE.rules = Array.isArray(data.rules) ? data.rules : [];
       STATE.enabled = data.enabled !== false;
+      STATE.lang = TEXT[data.lang] ? data.lang : "en";
     } catch (_) {}
   });
+
+  // ---------- edit window text (language chosen in the popup) ----------
+  // A new language needs an entry here and in i18n.js. Missing keys fall back to English.
+
+  const TEXT = {
+    en: {
+      tagTitle: "Value set by a rule, not the original",
+      removed: "Removed by rule: ",
+      passOriginal: "Pass original",
+      pass: "Pass on ▸",
+      block: "Block",
+      sendOriginal: "Send original",
+      send: "Send ▸",
+      statusTag: "changed by rule",
+      queryTag: "parameters changed by rule",
+      headersTag: "changed by rule",
+      bodyReplacedTag: "replaced by rule",
+      bodyFieldsTag: "fields changed by rule",
+      headers: "Headers",
+      headersHint: "Name: value, one per line",
+      formatJson: "Format JSON",
+      notJson: "The body is not valid JSON, so it cannot be formatted.",
+      bodyNotText: "(body is not text, cannot be edited)",
+      bodyPassedAsIs: "This body (e.g. FormData/Blob) will be passed on unchanged.",
+      status: "HTTP status",
+      url: "URL (with query string)",
+      blocked: "Blocked in Request Modifier",
+    },
+    pl: {
+      tagTitle: "Wartość ustawiona przez regułę, nie oryginalna",
+      removed: "Usunięte przez regułę: ",
+      passOriginal: "Przekaż oryginał",
+      pass: "Przekaż ▸",
+      block: "Zablokuj",
+      sendOriginal: "Wyślij oryginał",
+      send: "Wyślij ▸",
+      statusTag: "zmieniony przez regułę",
+      queryTag: "parametry zmienione przez regułę",
+      headersTag: "zmienione przez regułę",
+      bodyReplacedTag: "zastąpione przez regułę",
+      bodyFieldsTag: "pola zmienione przez regułę",
+      headers: "Nagłówki",
+      headersHint: "Nazwa: wartość, po jednej na linię",
+      formatJson: "Formatuj JSON",
+      notJson: "Body nie jest poprawnym JSON-em, więc nie da się go sformatować.",
+      bodyNotText: "(body nie jest tekstem, nieedytowalne)",
+      bodyPassedAsIs: "To body (np. FormData/Blob) zostanie przekazane bez zmian.",
+      status: "Status HTTP",
+      url: "URL (z query stringiem)",
+      blocked: "Zablokowano w Request Modifier",
+    },
+  };
+  function T(key) {
+    return (TEXT[STATE.lang] || TEXT.en)[key] || TEXT.en[key];
+  }
 
   // ---------- dopasowanie ----------
 
@@ -233,8 +289,22 @@
     "label{ display:block; font-size:12px; font-weight:600; margin:12px 0 4px; }" +
     "input,textarea{ width:100%; background:#141821; color:#e6e8eb; border:1px solid #3a424d; border-radius:7px; padding:8px 9px; font:12px/1.5 ui-monospace,\"Cascadia Code\",monospace; }" +
     "input:focus,textarea:focus{ outline:none; border-color:#3b82f6; box-shadow:0 0 0 3px rgba(59,130,246,.22); }" +
-    "textarea{ resize:vertical; }" +
+    "textarea{ display:block; resize:vertical; white-space:pre-wrap; overflow-wrap:break-word; }" +
     "textarea.url{ white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-all; }" +
+    // highlight layer: a mirror of the textarea text drawn behind a transparent textarea
+    ".hl-wrap{ position:relative; }" +
+    ".hl-wrap textarea{ position:relative; z-index:1; background:transparent; }" +
+    ".hl{ position:absolute; inset:0; padding:8px 9px; border:1px solid transparent; border-radius:7px; background:#141821; color:transparent; overflow:hidden; pointer-events:none; white-space:pre-wrap; overflow-wrap:break-word; font:12px/1.5 ui-monospace,\"Cascadia Code\",monospace; }" +
+    ".hl.url{ overflow-wrap:anywhere; word-break:break-all; }" +
+    ".hl mark{ font:inherit; color:transparent; background:rgba(240,180,41,.28); box-shadow:inset 0 -2px 0 #f0b429; border-radius:2px; }" +
+    "input.mod{ border-color:#f0b429; box-shadow:0 0 0 2px rgba(240,180,41,.25); }" +
+    ".tag{ display:inline-block; font-size:10px; font-weight:600; color:#1e232b; background:#f0b429; border-radius:4px; padding:2px 6px; margin-left:6px; vertical-align:1px; }" +
+    ".removed{ color:#f0b429; font-size:11px; margin-top:4px; }" +
+    ".removed code{ font:11px ui-monospace,monospace; background:#2a2f38; padding:1px 4px; border-radius:3px; }" +
+    ".row{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin:12px 0 4px; }" +
+    ".row label{ margin:0; }" +
+    "label.chk{ display:flex; align-items:center; gap:6px; font-weight:400; cursor:pointer; user-select:none; }" +
+    "input[type=checkbox]{ width:auto; margin:0; padding:0; box-shadow:none; cursor:pointer; }" +
     ".note{ color:#f0b429; font-size:11px; margin-top:4px; }" +
     ".actions{ display:flex; justify-content:flex-end; gap:8px; margin-top:16px; flex-wrap:wrap; }" +
     "button{ font:600 13px/1 inherit; border-radius:7px; padding:9px 14px; cursor:pointer; border:1px solid #3a424d; background:#262b33; color:#e6e8eb; }" +
@@ -258,18 +328,228 @@
     return p;
   }
 
+  // ---------- what the rules changed (for highlighting in the edit window) ----------
+
+  function emptyMods() {
+    return {
+      query: { set: [], removed: [] },
+      headers: { set: [], removed: [] },
+      body: { replaced: false, keys: [] },
+      status: false,
+    };
+  }
+  function addUnique(arr, v) {
+    if (arr.indexOf(v) === -1) arr.push(v);
+  }
+  function dropValue(arr, v) {
+    const i = arr.indexOf(v);
+    if (i !== -1) arr.splice(i, 1);
+  }
+  function collectPairMods(target, list, lowerCase) {
+    if (!Array.isArray(list)) return;
+    for (const item of list) {
+      if (!item || !item.key) continue;
+      const key = lowerCase ? String(item.key).toLowerCase() : String(item.key);
+      if (item.op === "remove") {
+        addUnique(target.removed, key);
+        dropValue(target.set, key);
+      } else {
+        addUnique(target.set, key);
+        dropValue(target.removed, key);
+      }
+    }
+  }
+  function mergePatchKeys(str) {
+    try {
+      const p = typeof str === "string" ? JSON.parse(str || "{}") : str;
+      return p && typeof p === "object" && !Array.isArray(p) ? Object.keys(p) : [];
+    } catch (_) {
+      return [];
+    }
+  }
+  function collectBodyMods(target, mode, mergeStr) {
+    if (mode === "replace") {
+      target.replaced = true;
+      target.keys = [];
+    } else if (mode === "merge") {
+      mergePatchKeys(mergeStr).forEach((k) => addUnique(target.keys, k));
+    }
+  }
+  function requestMods(rules, bodyChanged) {
+    const m = emptyMods();
+    for (const r of rules) {
+      collectPairMods(m.query, r.queryParams, false);
+      collectPairMods(m.headers, r.headers, true);
+      if (bodyChanged && hasBodyMod(r)) collectBodyMods(m.body, r.bodyMode, r.bodyMerge);
+    }
+    return m;
+  }
+  function responseMods(rules) {
+    const m = emptyMods();
+    for (const r of rules) {
+      collectPairMods(m.headers, r.respHeaders, true);
+      if (r.respMode && r.respMode !== "none") collectBodyMods(m.body, r.respMode, r.respMerge);
+    }
+    m.status = respStatusOf(rules) !== 0;
+    return m;
+  }
+
+  // ---------- ranges [start, end) to highlight in a given text ----------
+
+  function decodeQueryPart(s) {
+    try {
+      return decodeURIComponent(s.replace(/\+/g, " "));
+    } catch (_) {
+      return s;
+    }
+  }
+  function queryRanges(text, keys) {
+    const out = [];
+    if (!keys.length) return out;
+    const q = text.indexOf("?");
+    if (q === -1) return out;
+    let end = text.indexOf("#", q);
+    if (end === -1) end = text.length;
+    let pos = q + 1;
+    while (pos <= end) {
+      let amp = text.indexOf("&", pos);
+      if (amp === -1 || amp > end) amp = end;
+      const seg = text.slice(pos, amp);
+      const eq = seg.indexOf("=");
+      const key = decodeQueryPart(eq === -1 ? seg : seg.slice(0, eq));
+      if (seg && keys.indexOf(key) !== -1) out.push([pos, amp]);
+      pos = amp + 1;
+    }
+    return out;
+  }
+  function headerRanges(text, keys) {
+    const out = [];
+    if (!keys.length) return out;
+    let pos = 0;
+    text.split("\n").forEach((line) => {
+      const i = line.indexOf(":");
+      if (i !== -1 && keys.indexOf(line.slice(0, i).trim().toLowerCase()) !== -1) {
+        out.push([pos, pos + line.replace(/\r$/, "").length]);
+      }
+      pos += line.length + 1;
+    });
+    return out;
+  }
+  // Finds `"key": value` pairs of the top-level JSON object (merge is shallow,
+  // so nested keys with the same name are not marked). Works on any formatting.
+  function jsonKeyRanges(text, keys) {
+    const out = [];
+    if (!keys.length) return out;
+    const n = text.length;
+    let depth = 0;
+    let i = 0;
+    let pending = -1; // start of a matched key whose value is not closed yet
+    let lastEnd = 0; // end of the last non-whitespace token
+    const close = (end) => {
+      if (pending >= 0) out.push([pending, end]);
+      pending = -1;
+    };
+    while (i < n) {
+      const c = text[i];
+      if (c === '"') {
+        const s = i++;
+        while (i < n && text[i] !== '"') i += text[i] === "\\" ? 2 : 1;
+        i = Math.min(i + 1, n);
+        lastEnd = i;
+        if (depth !== 1) continue;
+        let j = i;
+        while (j < n && /\s/.test(text[j])) j++;
+        if (text[j] === ":") {
+          let key = null;
+          try {
+            key = JSON.parse(text.slice(s, i));
+          } catch (_) {}
+          if (key !== null && keys.indexOf(key) !== -1) pending = s;
+          i = j + 1;
+        } else {
+          close(i);
+        }
+        continue;
+      }
+      if (c === "{" || c === "[") {
+        depth++;
+      } else if (c === "}" || c === "]") {
+        depth--;
+        if (depth === 1) close(i + 1);
+        else if (depth === 0) close(lastEnd);
+      } else if (c === "," && depth === 1) {
+        close(lastEnd);
+      }
+      if (c !== "," && !/\s/.test(c)) lastEnd = i + 1;
+      i++;
+    }
+    return out;
+  }
+  function highlightHtml(text, ranges) {
+    ranges = ranges.slice().sort((a, b) => a[0] - b[0]);
+    let html = "";
+    let pos = 0;
+    for (const r of ranges) {
+      const s = Math.max(r[0], pos);
+      const e = Math.min(r[1], text.length);
+      if (e <= s) continue;
+      html += esc(text.slice(pos, s)) + "<mark>" + esc(text.slice(s, e)) + "</mark>";
+      pos = e;
+    }
+    html += esc(text.slice(pos));
+    // a trailing newline needs content after it, or the mirror is one line short
+    return html + (text.endsWith("\n") ? " " : "");
+  }
+
+  function parseJson(text) {
+    try {
+      return { ok: true, value: JSON.parse(text) };
+    } catch (_) {
+      return { ok: false };
+    }
+  }
+
+  // "Format JSON" choice, remembered between windows and page reloads
+  const PRETTY_KEY = "__reqmod_pretty_json__";
+  function loadPrettyPref() {
+    try {
+      return window.localStorage.getItem(PRETTY_KEY) === "1";
+    } catch (_) {
+      return false;
+    }
+  }
+  function savePrettyPref(on) {
+    try {
+      window.localStorage.setItem(PRETTY_KEY, on ? "1" : "0");
+    } catch (_) {}
+  }
+
+  function modTag(text) {
+    return '<span class="tag" title="' + esc(T("tagTitle")) + '">' + esc(text) + "</span>";
+  }
+  function removedNote(list) {
+    if (!list.length) return "";
+    return (
+      '<div class="removed">' + esc(T("removed")) +
+      list.map((k) => "<code>" + esc(k) + "</code>").join(" ") +
+      "</div>"
+    );
+  }
+
   function renderModal(opts) {
     return new Promise((resolve) => {
       const isResp = opts.mode === "response";
+      const mods = opts.mods || emptyMods();
+      const bodyMarked = opts.bodyEditable && (mods.body.replaced || mods.body.keys.length > 0);
       const buttons = isResp
         ? [
-            { a: "original", l: "Przekaż oryginał", c: "" },
-            { a: "send", l: "Przekaż ▸", c: "send" },
+            { a: "original", l: T("passOriginal"), c: "" },
+            { a: "send", l: T("pass"), c: "send" },
           ]
         : [
-            { a: "block", l: "Zablokuj", c: "block" },
-            { a: "original", l: "Wyślij oryginał", c: "" },
-            { a: "send", l: "Wyślij ▸", c: "send" },
+            { a: "block", l: T("block"), c: "block" },
+            { a: "original", l: T("sendOriginal"), c: "" },
+            { a: "send", l: T("send"), c: "send" },
           ];
       const btnHtml = buttons.map((b) => '<button class="' + b.c + '" data-a="' + b.a + '">' + b.l + "</button>").join("");
 
@@ -288,14 +568,24 @@
         "</span></h2></div>" +
         "<label>" +
         esc(opts.primaryLabel) +
+        (isResp ? (mods.status ? modTag(T("statusTag")) : "") : mods.query.set.length ? modTag(T("queryTag")) : "") +
         "</label>" +
         (isResp
-          ? '<input id="rm-primary" type="text" spellcheck="false" />'
-          : '<textarea id="rm-primary" class="url" rows="3" spellcheck="false"></textarea>') +
-        '<label>Nagłówki <span class="hint">— Nazwa: wartość, po jednej na linię</span></label>' +
-        '<textarea id="rm-headers" rows="7" spellcheck="false"></textarea>' +
-        "<label>Body</label>" +
-        '<textarea id="rm-body" rows="7" spellcheck="false"></textarea>' +
+          ? '<input id="rm-primary" type="text" spellcheck="false"' + (mods.status ? ' class="mod"' : "") + " />"
+          : '<div class="hl-wrap"><div class="hl url" id="rm-primary-hl" aria-hidden="true"></div>' +
+            '<textarea id="rm-primary" class="url" rows="3" spellcheck="false"></textarea></div>' +
+            removedNote(mods.query.removed)) +
+        '<label>' + esc(T("headers")) + ' <span class="hint">(' + esc(T("headersHint")) + ")</span>" +
+        (mods.headers.set.length ? modTag(T("headersTag")) : "") +
+        "</label>" +
+        '<div class="hl-wrap"><div class="hl" id="rm-headers-hl" aria-hidden="true"></div>' +
+        '<textarea id="rm-headers" rows="7" spellcheck="false"></textarea></div>' +
+        removedNote(mods.headers.removed) +
+        '<div class="row"><label>Body' +
+        (bodyMarked ? modTag(T(mods.body.replaced ? "bodyReplacedTag" : "bodyFieldsTag")) : "") +
+        '</label><label class="chk"><input type="checkbox" id="rm-pretty" /> ' + esc(T("formatJson")) + "</label></div>" +
+        '<div class="hl-wrap"><div class="hl" id="rm-body-hl" aria-hidden="true"></div>' +
+        '<textarea id="rm-body" rows="7" spellcheck="false"></textarea></div>' +
         '<div class="note" id="rm-note"></div>' +
         '<div class="actions">' +
         btnHtml +
@@ -305,16 +595,99 @@
       const primaryInput = root.getElementById("rm-primary");
       const headersTa = root.getElementById("rm-headers");
       const bodyTa = root.getElementById("rm-body");
+      const prettyCb = root.getElementById("rm-pretty");
+      const noteEl = root.getElementById("rm-note");
       primaryInput.value = opts.primaryValue || "";
       headersTa.value = opts.headersText || "";
       bodyTa.value = opts.body || "";
       if (!opts.bodyEditable) {
-        bodyTa.value = "(body nie jest tekstem — nieedytowalne)";
+        bodyTa.value = T("bodyNotText");
         bodyTa.setAttribute("disabled", "disabled");
-        root.getElementById("rm-note").textContent = "To body (np. FormData/Blob) zostanie przekazane bez zmian.";
+        prettyCb.disabled = true;
+        noteEl.textContent = T("bodyPassedAsIs");
       }
 
       (document.body || document.documentElement).appendChild(host);
+
+      // the mirror behind each textarea repaints on typing, scrolling and resizing,
+      // so the marks follow the text also after manual edits
+      function attachHighlight(ta, hl, findRanges) {
+        function paint() {
+          hl.innerHTML = highlightHtml(ta.value, findRanges(ta.value));
+          // a visible scrollbar narrows the textarea's text area: narrow the mirror too
+          const scrollbar = Math.max(0, ta.offsetWidth - ta.clientWidth - 2);
+          hl.style.paddingRight = 9 + scrollbar + "px";
+          hl.scrollTop = ta.scrollTop;
+        }
+        ta.addEventListener("input", paint);
+        ta.addEventListener("scroll", () => {
+          hl.scrollTop = ta.scrollTop;
+        });
+        try {
+          new ResizeObserver(paint).observe(ta);
+        } catch (_) {}
+        paint();
+        return paint;
+      }
+
+      if (!isResp) {
+        attachHighlight(primaryInput, root.getElementById("rm-primary-hl"), (t) => queryRanges(t, mods.query.set));
+      }
+      attachHighlight(headersTa, root.getElementById("rm-headers-hl"), (t) => headerRanges(t, mods.headers.set));
+      const paintBody = attachHighlight(bodyTa, root.getElementById("rm-body-hl"), (t) => {
+        if (!bodyMarked) return [];
+        if (mods.body.replaced) return [[0, t.length]];
+        return jsonKeyRanges(t, mods.body.keys);
+      });
+
+      // ---- "Format JSON" ----
+      // rawBeforePretty / prettyText let an untouched body go out exactly as it came in
+      let rawBeforePretty = null;
+      let prettyText = null;
+      function setPretty(on, quiet) {
+        const t = bodyTa.value;
+        if (on) {
+          const p = parseJson(t);
+          if (!t.trim() || !p.ok) {
+            prettyCb.checked = false;
+            if (!quiet) noteEl.textContent = T("notJson");
+            return false;
+          }
+          rawBeforePretty = t;
+          prettyText = JSON.stringify(p.value, null, 2);
+          bodyTa.value = prettyText;
+          prettyCb.checked = true;
+          // formatted JSON is tall: show more lines, unless the user resized the field
+          if (!bodyTa.style.height) bodyTa.rows = Math.min(16, Math.max(7, prettyText.split("\n").length));
+        } else {
+          if (prettyText !== null && t === prettyText) {
+            bodyTa.value = rawBeforePretty;
+          } else {
+            const p = parseJson(t);
+            if (p.ok) bodyTa.value = JSON.stringify(p.value);
+          }
+          rawBeforePretty = prettyText = null;
+          prettyCb.checked = false;
+          if (!bodyTa.style.height) bodyTa.rows = 7;
+        }
+        noteEl.textContent = "";
+        bodyTa.scrollTop = 0;
+        paintBody();
+        return true;
+      }
+      function bodyForSend() {
+        const t = bodyTa.value;
+        if (!prettyCb.checked) return t;
+        if (t === prettyText) return rawBeforePretty; // not edited: send the original text
+        const p = parseJson(t);
+        return p.ok ? JSON.stringify(p.value) : t; // edited: send compact JSON
+      }
+      if (opts.bodyEditable) {
+        prettyCb.addEventListener("change", () => {
+          if (setPretty(prettyCb.checked, false)) savePrettyPref(prettyCb.checked);
+        });
+        if (loadPrettyPref()) setPretty(true, true);
+      }
 
       function finish(action) {
         // dla URL (request) usuń przypadkowe znaki nowej linii z zawijanego pola
@@ -323,7 +696,7 @@
           action: action,
           primary: primaryVal,
           headers: headersTa.value,
-          body: opts.bodyEditable ? bodyTa.value : null,
+          body: opts.bodyEditable ? bodyForSend() : null,
         };
         try {
           host.remove();
@@ -393,11 +766,12 @@
           mode: "response",
           badge: "RESP " + status,
           title: (respRules.find((r) => r.respInteractive) || {}).name,
-          primaryLabel: "Status HTTP",
+          primaryLabel: T("status"),
           primaryValue: String(status),
           headersText: headersToText(headers),
           body: bodyReadable ? (bodyText == null ? "" : String(bodyText)) : "",
           bodyEditable: bodyReadable,
+          mods: responseMods(respRules),
         });
         if (res.action === "original") return response;
         const st = parseInt(res.primary, 10);
@@ -491,14 +865,15 @@
               mode: "request",
               badge: String(method).toUpperCase(),
               title: (matched.find(isInteractive) || {}).name,
-              primaryLabel: "URL (z query stringiem)",
+              primaryLabel: T("url"),
               primaryValue: urlObj.href,
               headersText: headersToText(headers),
               body: bodyEditable ? (finalBody == null ? "" : String(finalBody)) : "",
               bodyEditable: bodyEditable && hasBody(method),
+              mods: requestMods(matched, bodyMods),
             });
             if (res.action === "block") {
-              return Promise.reject(new DOMException("Zablokowano w Request Modifier", "AbortError"));
+              return Promise.reject(new DOMException(T("blocked"), "AbortError"));
             }
             if (res.action === "original") {
               sendPromise = origFetch.call(this, input, init);
@@ -517,7 +892,7 @@
         }
       } catch (err) {
         try {
-          console.warn("[Request Modifier] fetch błąd (request), wysyłam oryginał:", err);
+          console.warn("[Request Modifier] fetch error (request), sending the original:", err);
         } catch (_) {}
         if (!sendPromise) return origFetch.call(this, input, init);
       }
@@ -693,11 +1068,12 @@
         mode: "response",
         badge: "RESP " + status,
         title: (respRules.find((r) => r.respInteractive) || {}).name,
-        primaryLabel: "Status HTTP",
+        primaryLabel: T("status"),
         primaryValue: String(status),
         headersText: headersToText(headers),
         body: bodyText,
         bodyEditable: true,
+        mods: responseMods(respRules),
       });
 
       if (res.action === "original") {
@@ -872,11 +1248,12 @@
               mode: "request",
               badge: String(info.method).toUpperCase(),
               title: (info.rules.find(isInteractive) || {}).name,
-              primaryLabel: "URL (z query stringiem)",
+              primaryLabel: T("url"),
               primaryValue: info.finalUrl || info.originalUrl,
               headersText: headersToText(hdrs),
               body: editable ? pbody : "",
               bodyEditable: editable,
+              mods: requestMods(info.rules, editable),
             }).then(
               (res) => {
                 try {
@@ -937,7 +1314,7 @@
         }
       } catch (err) {
         try {
-          console.warn("[Request Modifier] XHR błąd, wysyłam oryginał:", err);
+          console.warn("[Request Modifier] XHR error, sending the original:", err);
         } catch (_) {}
       }
       return origSend.call(xhr, body);

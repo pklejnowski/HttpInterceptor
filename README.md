@@ -45,13 +45,15 @@ w formacie JSON.
 
 ## Użycie
 
-1. Kliknij ikonę → **+ Dodaj regułę**.
-2. **Wzorzec URL** — fragment adresu Twojego endpointu, np.
-   `api.example.com/users`. Dopasowanie „Zawiera tekst" wystarcza w większości
-   przypadków; dla precyzji wybierz „Wyrażenie regularne".
-3. Wybierz metody (puste = wszystkie).
-4. Uzupełnij sekcje, które chcesz zmienić:
-   - **Query string** — po jednej zmianie na linię:
+1. Kliknij ikonę, a potem **+ Dodaj regułę**. Edytor ma trzy sekcje.
+2. **Kiedy reguła działa**:
+   - **Adres URL**: fragment adresu Twojego endpointu, np. `api.example.com/users`.
+     Przełącznik „Zawiera tekst” wystarcza w większości przypadków. Dla precyzji
+     wybierz „Regex”. Błędne wyrażenie jest zgłaszane od razu pod polem.
+   - **Metody**: kliknij te, które mają pasować. „Wszystkie” czyści wybór.
+3. **Zmiany w requeście**:
+   - **Edytuj ręcznie przed wysłaniem**: tryb interaktywny (opis niżej).
+   - **Parametry query**, po jednej zmianie na linię:
      ```
      page=1
      debug=true
@@ -62,9 +64,20 @@ w formacie JSON.
      X-Debug: 1
      -Authorization   (usuwa nagłówek)
      ```
-   - **Body** — `Scal z JSON` nadpisuje/dodaje pola, `Zastąp` podmienia całość.
-5. **Zapisz**. Reguły działają natychmiast — przeładuj stronę, jeśli była
-   otwarta przed instalacją.
+   - **Body**: „Scal z JSON” nadpisuje albo dodaje pola, „Zastąp całość”
+     podmienia całe body. Pasek pod polem pokazuje, czy JSON jest poprawny, a
+     przycisk „Formatuj” układa go czytelnie.
+4. **Zmiany w odpowiedzi** (sekcja zwijana, licznik w nagłówku pokazuje, ile w niej
+   ustawiono): status HTTP (z gotowymi skrótami 200, 400, 401, 404, 500),
+   nagłówki i body odpowiedzi.
+5. **Zapisz** (albo Ctrl+Enter). Błędy są pokazywane przy polach, a nie w okienku.
+   Reguły działają natychmiast. Przeładuj stronę, jeśli była otwarta przed
+   instalacją.
+
+Lista języków w nagłówku popupu zmienia język panelu i okna edycji na stronie.
+Domyślny jest angielski, a wybór jest zapamiętywany. Nowy język dodajesz w dwóch
+miejscach: wpis w `LANGUAGES` i słownik w `STRINGS` w `i18n.js` oraz słownik w
+`TEXT` w `interceptor.js`. Brakujące teksty pokazują się po angielsku.
 
 Globalny przełącznik u góry popupu włącza/wyłącza wszystkie reguły naraz; każda
 reguła ma też własny przełącznik.
@@ -90,6 +103,17 @@ Możesz je dowolnie zmienić i wybrać:
 - **Wyślij ▸** — wysyła request z Twoimi zmianami (skrót: Ctrl/Cmd+Enter),
 - **Wyślij oryginał** — wysyła bez zmian (skrót: Esc),
 - **Zablokuj** — przerywa request.
+
+Checkbox **„Formatuj JSON”** nad polem Body pokazuje JSON w czytelnej formie
+(wcięcia, jedno pole na linię). Wybór jest zapamiętywany dla strony. Przy wysyłce
+body wraca do zwartej postaci: jeśli go nie zmieniałeś, idzie dokładnie oryginalny
+tekst. Działa w oknie requestu i odpowiedzi.
+
+Wartości ustawione przez reguły są **podświetlone na żółto**, a etykieta pola ma
+znacznik „zmienione przez regułę”: parametry query, nagłówki, pola body scalone
+z JSON-em (lub całe body, gdy reguła je zastępuje) oraz status odpowiedzi. Pod
+polem widać też, co reguła usunęła. Podświetlenie podąża za tekstem przy edycji
+i formatowaniu.
 
 Pola statyczne (query/nagłówki/body) w tej samej regule działają jako wartości
 domyślne pokazywane w oknie — możesz je nadpisać ręcznie za każdym razem. Gdy

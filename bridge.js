@@ -10,13 +10,14 @@
     const payload = JSON.stringify({
       rules: (data && data.rules) || [],
       enabled: !data || data.globalEnabled !== false,
+      lang: (data && data.lang) || "en",
     });
     window.dispatchEvent(new CustomEvent("__REQMOD_RULES__", { detail: payload }));
   }
 
   function load() {
     try {
-      chrome.storage.local.get(["rules", "globalEnabled"], function (data) {
+      chrome.storage.local.get(["rules", "globalEnabled", "lang"], function (data) {
         push(data || {});
       });
     } catch (_) {
@@ -29,7 +30,7 @@
   try {
     chrome.storage.onChanged.addListener(function (changes, area) {
       if (area !== "local") return;
-      if (changes.rules || changes.globalEnabled) load();
+      if (changes.rules || changes.globalEnabled || changes.lang) load();
     });
   } catch (_) {}
 })();
