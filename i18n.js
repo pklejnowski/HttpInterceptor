@@ -20,7 +20,7 @@
   const STRINGS = {
     pl: {
       "app.subtitle": "Modyfikuje wychodzące <code>fetch</code> / <code>XHR</code> dla wskazanych URL-i.",
-      "app.fullTitle": "Request Modifier: konfiguracja",
+      "app.fullTitle": "Inflight: konfiguracja",
       "hd.tab": "⤢ Karta",
       "hd.tabTitle": "Otwórz w pełnej karcie (bez limitu wysokości)",
       "hd.window": "⧉ Okno",
@@ -110,11 +110,15 @@
       "err.mergeJson": "Body do scalenia musi być poprawnym JSON-em: {m}",
       "err.mergeObject": 'Body do scalenia musi być obiektem JSON, np. { "pole": 1 }.',
       "err.status": "Status HTTP to trzy cyfry, np. 200, 404 albo 500.",
+
+      "support.text": "Przydaje się?",
+      "support.link": "Postaw mi kawę na Ko-fi",
+      "support.title": "Otwiera ko-fi.com/pikej w nowej karcie",
     },
 
     en: {
       "app.subtitle": "Modifies outgoing <code>fetch</code> / <code>XHR</code> requests for the URLs you choose.",
-      "app.fullTitle": "Request Modifier: settings",
+      "app.fullTitle": "Inflight: settings",
       "hd.tab": "⤢ Tab",
       "hd.tabTitle": "Open in a full tab (no height limit)",
       "hd.window": "⧉ Window",
@@ -204,6 +208,10 @@
       "err.mergeJson": "The body to merge must be valid JSON: {m}",
       "err.mergeObject": 'The body to merge must be a JSON object, e.g. { "field": 1 }.',
       "err.status": "An HTTP status has three digits, e.g. 200, 404 or 500.",
+
+      "support.text": "Find it useful?",
+      "support.link": "Support me on Ko-fi",
+      "support.title": "Opens ko-fi.com/pikej in a new tab",
     },
   };
 

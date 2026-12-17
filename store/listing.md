@@ -1,0 +1,61 @@
+# Chrome Web Store listing
+
+Text to paste into the Developer Dashboard. Upload `dist/inflight-<version>.zip` built by
+`scripts/build-zip.ps1`.
+
+## Store listing
+
+**Name** (from the manifest): Inflight: Edit API Requests & Responses
+
+**Category:** Developer Tools
+
+**Language:** English (Polish comes from `_locales/pl`)
+
+**Summary** (from the manifest, max 132 characters):
+Change outgoing fetch/XHR requests and their responses (query, headers, body, status) for chosen URLs. For testing your own API.
+
+**Description:**
+
+Inflight lets you change what a web page sends to your API and what it gets back, without touching the app's
+code or setting up a proxy.
+
+Create a rule for a URL (plain text or a regular expression) and pick what to change:
+
+- Query parameters: add, change or remove them.
+- Request headers: set or remove them.
+- Request body: merge fields into a JSON body or replace the whole body.
+- Response: change the HTTP status, the headers and the body before the app reads it.
+
+Turn on manual editing and a window appears on the page for every matching request. You can edit the URL, headers
+and body of that one call before it is sent, or the response before the app gets it. This is handy for trying many
+variants of a request quickly.
+
+Works with requests the page makes through fetch and XMLHttpRequest. Rules are stored only in your browser.
+Available in English and Polish.
+
+If the extension saves you time, you can support its development at https://ko-fi.com/pikej
+
+**Privacy policy URL:** a public link to `PRIVACY.md` (for example the file on GitHub or a GitHub Pages page).
+
+**Screenshots:** 1280×800 or 640×400, at least one. Suggested: the rule list, the rule editor, the manual edit
+window on a page.
+
+## Privacy practices tab
+
+**Single purpose:**
+Modify the fetch and XMLHttpRequest requests and responses of web pages according to rules the user defines, for
+testing their own web API.
+
+**Permission justification: storage**
+Saves the user's rules, the global on/off switch and the chosen interface language in chrome.storage.local.
+
+**Permission justification: host permissions (content scripts on all URLs)**
+The user decides which API URLs to test, and they can be on any domain (localhost, staging, production). The content
+script must run at document_start in the page's main world to wrap fetch and XMLHttpRequest before the page's own
+code runs, because extension network APIs in Manifest V3 cannot change request bodies. Requests that match no rule
+pass through untouched.
+
+**Remote code:** No, I am not using remote code. All JavaScript is included in the package.
+
+**Data usage:** the extension collects none of the listed data types. Tick the three certifications (no selling of
+data, no use unrelated to the single purpose, no use for creditworthiness or lending).

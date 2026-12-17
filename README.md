@@ -1,4 +1,4 @@
-# Request Modifier (API test)
+# Inflight
 
 Rozszerzenie Chrome do modyfikowania wychodzących requestów **przed wysłaniem** —
 przydatne do testowania własnego endpointu API. Pozwala na podstawie wzorca URL
@@ -37,7 +37,7 @@ w formacie JSON.
 
 1. Otwórz `chrome://extensions`.
 2. Włącz **Tryb dewelopera** (prawy górny róg).
-3. Kliknij **Wczytaj rozpakowane** i wskaż folder `request-modifier`.
+3. Kliknij **Wczytaj rozpakowane** i wskaż folder z rozszerzeniem (ten z `manifest.json`).
 4. Ikona rozszerzenia pojawi się na pasku — kliknij ją, by zarządzać regułami.
 
 > Po edycji plików kliknij „Odśwież” na kafelku rozszerzenia, a następnie
@@ -153,3 +153,16 @@ W edytorze reguły rozwiń sekcję **„Modyfikacja odpowiedzi (Response)"**. Mo
 Otwórz `test.html` (plik w tym folderze) w karcie, na której działa
 rozszerzenie, i użyj przycisków, by wysłać przykładowe `fetch`/`XHR`. W konsoli
 (DevTools → Network / Console) zobaczysz zmodyfikowany URL i body.
+
+## Publikacja w Chrome Web Store
+
+1. `powershell -ExecutionPolicy Bypass -File scripts/build-zip.ps1` tworzy `dist/inflight-<wersja>.zip`
+   z samymi plikami rozszerzenia.
+2. Teksty do formularza sklepu (opis, single purpose, uzasadnienia uprawnień) są w `store/listing.md`.
+3. Polityka prywatności: `PRIVACY.md`. Sklep wymaga publicznego linku do niej.
+
+Przed każdą kolejną wersją podbij `version` w `manifest.json`.
+
+## Wsparcie
+
+Jeśli rozszerzenie Ci się przydaje, możesz postawić mi kawę: https://ko-fi.com/pikej

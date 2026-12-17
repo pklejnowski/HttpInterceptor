@@ -53,7 +53,7 @@
       bodyPassedAsIs: "This body (e.g. FormData/Blob) will be passed on unchanged.",
       status: "HTTP status",
       url: "URL (with query string)",
-      blocked: "Blocked in Request Modifier",
+      blocked: "Blocked in Inflight",
     },
     pl: {
       tagTitle: "Wartość ustawiona przez regułę, nie oryginalna",
@@ -76,7 +76,7 @@
       bodyPassedAsIs: "To body (np. FormData/Blob) zostanie przekazane bez zmian.",
       status: "Status HTTP",
       url: "URL (z query stringiem)",
-      blocked: "Zablokowano w Request Modifier",
+      blocked: "Zablokowano w Inflight",
     },
   };
   function T(key) {
@@ -563,7 +563,7 @@
         (isResp ? " resp" : "") +
         '">' +
         esc(opts.badge) +
-        '</span><h2>Request Modifier <span class="name">' +
+        '</span><h2>Inflight <span class="name">' +
         esc(opts.title ? "· " + opts.title : "") +
         "</span></h2></div>" +
         "<label>" +
@@ -892,7 +892,7 @@
         }
       } catch (err) {
         try {
-          console.warn("[Request Modifier] fetch error (request), sending the original:", err);
+          console.warn("[Inflight] fetch error (request), sending the original:", err);
         } catch (_) {}
         if (!sendPromise) return origFetch.call(this, input, init);
       }
@@ -1314,7 +1314,7 @@
         }
       } catch (err) {
         try {
-          console.warn("[Request Modifier] XHR error, sending the original:", err);
+          console.warn("[Inflight] XHR error, sending the original:", err);
         } catch (_) {}
       }
       return origSend.call(xhr, body);

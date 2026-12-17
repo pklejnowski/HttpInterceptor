@@ -100,9 +100,7 @@ async function updateIcon() {
   } catch (_) {}
   try {
     await chrome.action.setTitle({
-      title: active
-        ? "Request Modifier — aktywny (reguły działają)"
-        : "Request Modifier — nieaktywny",
+      title: chrome.i18n.getMessage(active ? "actionActive" : "actionInactive"),
     });
   } catch (_) {}
 }
