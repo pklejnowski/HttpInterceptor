@@ -1,87 +1,33 @@
 /*
  * background.js — service worker.
- * Rysuje ikonę rozszerzenia w kolorze (gradient), gdy rozszerzenie jest aktywne
- * (globalnie włączony) ORAZ istnieje co najmniej jedna włączona reguła.
- * W przeciwnym razie ikona jest szara. Ikona generowana jest w locie
- * (OffscreenCanvas), więc nie potrzeba plików graficznych.
+ * The toolbar icon is the icons/ PNG artwork in colour while the extension is
+ * active (globally on AND at least one rule enabled). Otherwise the same
+ * artwork is shown in greyscale.
  */
 
 const SIZES = [16, 32, 48, 128];
-// active state: the same teal-to-blue gradient as the icons/ PNG files
-const ACTIVE_FROM = "#14b8a6";
-const ACTIVE_TO = "#3b82f6";
-const GRAY = "#59616c";
+const iconPath = (s) => `icons/icon${s}.png`;
+const INACTIVE_DARKEN = 1.8;
 
-function roundRectPath(ctx, x, y, w, h, r) {
-  if (ctx.roundRect) {
-    ctx.beginPath();
-    ctx.roundRect(x, y, w, h, r);
-    return;
-  }
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
+async function loadIcon(size) {
+  const res = await fetch(chrome.runtime.getURL(iconPath(size)));
+  const bitmap = await createImageBitmap(await res.blob());
+  const canvas = new OffscreenCanvas(size, size);
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(bitmap, 0, 0, size, size);
+  return ctx.getImageData(0, 0, size, size);
 }
 
-function renderIcon(size, active) {
-  const s = size;
-  const canvas = new OffscreenCanvas(s, s);
-  const ctx = canvas.getContext("2d");
-  let bg = GRAY;
-  if (active) {
-    bg = ctx.createLinearGradient(0, 0, s, s);
-    bg.addColorStop(0, ACTIVE_FROM);
-    bg.addColorStop(1, ACTIVE_TO);
+// Greyscale with stretched darks: the coloured background turns mid-grey,
+// white stays white, so the glyph keeps its contrast on light and dark toolbars.
+function toInactive(img) {
+  const d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+    const v = Math.max(0, Math.round(255 - (255 - lum) * INACTIVE_DARKEN));
+    d[i] = d[i + 1] = d[i + 2] = v;
   }
-
-  ctx.clearRect(0, 0, s, s);
-
-  // tło — zaokrąglony kwadrat w kolorze stanu
-  roundRectPath(ctx, 0.5, 0.5, s - 1, s - 1, s * 0.24);
-  ctx.fillStyle = bg;
-  ctx.fill();
-
-  // glif — dwa „suwaki" (kojarzą się z modyfikacją parametrów)
-  const white = "#ffffff";
-  ctx.lineWidth = Math.max(1.5, s * 0.085);
-  ctx.lineCap = "round";
-  ctx.strokeStyle = white;
-
-  const x0 = s * 0.24;
-  const x1 = s * 0.76;
-  const y1 = s * 0.37;
-  const y2 = s * 0.63;
-
-  ctx.beginPath();
-  ctx.moveTo(x0, y1);
-  ctx.lineTo(x1, y1);
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.moveTo(x0, y2);
-  ctx.lineTo(x1, y2);
-  ctx.stroke();
-
-  // gałki suwaków (białe kółka z otworem w kolorze tła)
-  const kr = Math.max(1.6, s * 0.11);
-  function knob(cx, cy) {
-    ctx.beginPath();
-    ctx.arc(cx, cy, kr, 0, Math.PI * 2);
-    ctx.fillStyle = white;
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(cx, cy, Math.max(0.6, kr * 0.45), 0, Math.PI * 2);
-    ctx.fillStyle = bg;
-    ctx.fill();
-  }
-  knob(s * 0.62, y1);
-  knob(s * 0.38, y2);
-
-  return ctx.getImageData(0, 0, s, s);
+  return img;
 }
 
 function computeActive(data) {
@@ -99,11 +45,16 @@ async function updateIcon() {
 
   const active = computeActive(data);
 
-  const imageData = {};
-  for (const s of SIZES) imageData[s] = renderIcon(s, active);
-
   try {
-    await chrome.action.setIcon({ imageData: imageData });
+    if (active) {
+      const path = {};
+      for (const s of SIZES) path[s] = iconPath(s);
+      await chrome.action.setIcon({ path });
+    } else {
+      const imageData = {};
+      for (const s of SIZES) imageData[s] = toInactive(await loadIcon(s));
+      await chrome.action.setIcon({ imageData });
+    }
   } catch (_) {}
   try {
     await chrome.action.setTitle({
@@ -118,5 +69,5 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (area === "local" && (changes.rules || changes.globalEnabled)) updateIcon();
 });
 
-// wywołanie przy każdym starcie service workera (np. po wybudzeniu)
+// run on every service worker start (e.g. after it wakes up)
 updateIcon();
