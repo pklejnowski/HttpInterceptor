@@ -1,8 +1,8 @@
-# Privacy Policy: Inflight
+# Privacy Policy: Hold My Request
 
 Last updated: 17 December 2026
 
-Inflight does not collect, send or sell any personal data.
+Hold My Request does not collect, send or sell any personal data.
 
 ## What the extension stores
 

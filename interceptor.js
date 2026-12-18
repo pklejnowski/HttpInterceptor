@@ -53,7 +53,7 @@
       bodyPassedAsIs: "This body (e.g. FormData/Blob) will be passed on unchanged.",
       status: "HTTP status",
       url: "URL (with query string)",
-      blocked: "Blocked in Inflight",
+      blocked: "Blocked by Hold My Request",
     },
     pl: {
       tagTitle: "Wartość ustawiona przez regułę, nie oryginalna",
@@ -76,7 +76,7 @@
       bodyPassedAsIs: "To body (np. FormData/Blob) zostanie przekazane bez zmian.",
       status: "Status HTTP",
       url: "URL (z query stringiem)",
-      blocked: "Zablokowano w Inflight",
+      blocked: "Zablokowane przez Hold My Request",
     },
     de: {
       tagTitle: "Von einer Regel gesetzter Wert, nicht das Original",
@@ -99,7 +99,7 @@
       bodyPassedAsIs: "Dieser Body (z. B. FormData/Blob) wird unverändert weitergegeben.",
       status: "HTTP-Status",
       url: "URL (mit Query-String)",
-      blocked: "In Inflight blockiert",
+      blocked: "Von Hold My Request blockiert",
     },
     es: {
       tagTitle: "Valor establecido por una regla, no el original",
@@ -122,7 +122,7 @@
       bodyPassedAsIs: "Este body (p. ej. FormData/Blob) se entregará sin cambios.",
       status: "Estado HTTP",
       url: "URL (con query string)",
-      blocked: "Bloqueado en Inflight",
+      blocked: "Bloqueado por Hold My Request",
     },
     pt: {
       tagTitle: "Valor definido por uma regra, não o original",
@@ -145,7 +145,7 @@
       bodyPassedAsIs: "Este body (ex.: FormData/Blob) será repassado sem alterações.",
       status: "Status HTTP",
       url: "URL (com query string)",
-      blocked: "Bloqueado no Inflight",
+      blocked: "Bloqueado pelo Hold My Request",
     },
     fr: {
       tagTitle: "Valeur définie par une règle, pas l’originale",
@@ -168,7 +168,7 @@
       bodyPassedAsIs: "Ce body (ex. FormData/Blob) sera transmis sans modification.",
       status: "Statut HTTP",
       url: "URL (avec la query string)",
-      blocked: "Bloqué par Inflight",
+      blocked: "Bloqué par Hold My Request",
     },
     ja: {
       tagTitle: "ルールで設定された値（元の値ではありません）",
@@ -191,7 +191,7 @@
       bodyPassedAsIs: "このボディ（FormData/Blob など）はそのまま渡されます。",
       status: "HTTP ステータス",
       url: "URL（クエリ文字列を含む）",
-      blocked: "Inflight でブロックされました",
+      blocked: "Hold My Request でブロックされました",
     },
     zh: {
       tagTitle: "此值由规则设置，并非原始值",
@@ -214,7 +214,7 @@
       bodyPassedAsIs: "此正文（例如 FormData/Blob）将原样传递。",
       status: "HTTP 状态码",
       url: "URL（含查询字符串）",
-      blocked: "已被 Inflight 拦截",
+      blocked: "已被 Hold My Request 拦截",
     },
   };
   function T(key) {
@@ -701,7 +701,7 @@
         (isResp ? " resp" : "") +
         '">' +
         esc(opts.badge) +
-        '</span><h2>Inflight <span class="name">' +
+        '</span><h2>Hold My Request <span class="name">' +
         esc(opts.title ? "· " + opts.title : "") +
         "</span></h2></div>" +
         "<label>" +
@@ -1030,7 +1030,7 @@
         }
       } catch (err) {
         try {
-          console.warn("[Inflight] fetch error (request), sending the original:", err);
+          console.warn("[Hold My Request] fetch error (request), sending the original:", err);
         } catch (_) {}
         if (!sendPromise) return origFetch.call(this, input, init);
       }
@@ -1452,7 +1452,7 @@
         }
       } catch (err) {
         try {
-          console.warn("[Inflight] XHR error, sending the original:", err);
+          console.warn("[Hold My Request] XHR error, sending the original:", err);
         } catch (_) {}
       }
       return origSend.call(xhr, body);

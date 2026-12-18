@@ -1,17 +1,17 @@
 {
   "extName": {
-    "message": "Inflight：编辑 API 请求和响应"
+    "message": "Hold My Request：拦截并编辑 API 调用"
   },
   "extDescription": {
     "message": "针对指定 URL 修改发出的 fetch/XHR 请求及其响应（查询参数、请求头、请求体、状态码）。用于测试你自己的 API。"
   },
   "actionTitle": {
-    "message": "Inflight"
+    "message": "Hold My Request"
   },
   "actionActive": {
-    "message": "Inflight：已启用（规则正在运行）"
+    "message": "Hold My Request：已启用（规则正在运行）"
   },
   "actionInactive": {
-    "message": "Inflight：未启用"
+    "message": "Hold My Request：未启用"
   }
 }

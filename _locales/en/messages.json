@@ -1,17 +1,17 @@
 {
   "extName": {
-    "message": "Inflight: Edit API Requests & Responses"
+    "message": "Hold My Request: Intercept & Edit API Calls"
   },
   "extDescription": {
     "message": "Change outgoing fetch/XHR requests and their responses (query, headers, body, status) for chosen URLs. For testing your own API."
   },
   "actionTitle": {
-    "message": "Inflight"
+    "message": "Hold My Request"
   },
   "actionActive": {
-    "message": "Inflight: active (rules are running)"
+    "message": "Hold My Request: active (rules are running)"
   },
   "actionInactive": {
-    "message": "Inflight: inactive"
+    "message": "Hold My Request: inactive"
   }
 }

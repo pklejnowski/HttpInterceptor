@@ -1,4 +1,4 @@
-# Builds the Chrome Web Store package: dist/inflight-<version>.zip
+# Builds the Chrome Web Store package: dist/hold-my-request-<version>.zip
 # Only runtime files go in. Entry names use forward slashes, which the store requires.
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
@@ -12,7 +12,7 @@ $include = @(
 
 $dist = Join-Path $root 'dist'
 New-Item -ItemType Directory -Force $dist | Out-Null
-$zipPath = Join-Path $dist ("inflight-{0}.zip" -f $manifest.version)
+$zipPath = Join-Path $dist ("hold-my-request-{0}.zip" -f $manifest.version)
 if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
 
 $zip = [System.IO.Compression.ZipFile]::Open($zipPath, 'Create')

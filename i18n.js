@@ -26,7 +26,7 @@
   const STRINGS = {
     pl: {
       "app.subtitle": "Modyfikuje wychodzące <code>fetch</code> / <code>XHR</code> dla wskazanych URL-i.",
-      "app.fullTitle": "Inflight: konfiguracja",
+      "app.fullTitle": "Hold My Request: konfiguracja",
       "hd.tab": "⤢ Karta",
       "hd.tabTitle": "Otwórz w pełnej karcie (bez limitu wysokości)",
       "hd.window": "⧉ Okno",
@@ -124,7 +124,7 @@
 
     de: {
       "app.subtitle": "Ändert ausgehende <code>fetch</code>- / <code>XHR</code>-Requests für die gewählten URLs.",
-      "app.fullTitle": "Inflight: Einstellungen",
+      "app.fullTitle": "Hold My Request: Einstellungen",
       "hd.tab": "⤢ Tab",
       "hd.tabTitle": "In einem eigenen Tab öffnen (ohne Höhenbegrenzung)",
       "hd.window": "⧉ Fenster",
@@ -222,7 +222,7 @@
 
     es: {
       "app.subtitle": "Modifica las peticiones <code>fetch</code> / <code>XHR</code> salientes de las URL que elijas.",
-      "app.fullTitle": "Inflight: configuración",
+      "app.fullTitle": "Hold My Request: configuración",
       "hd.tab": "⤢ Pestaña",
       "hd.tabTitle": "Abrir en una pestaña completa (sin límite de altura)",
       "hd.window": "⧉ Ventana",
@@ -320,7 +320,7 @@
 
     pt: {
       "app.subtitle": "Modifica as requisições <code>fetch</code> / <code>XHR</code> de saída para as URLs que você escolher.",
-      "app.fullTitle": "Inflight: configurações",
+      "app.fullTitle": "Hold My Request: configurações",
       "hd.tab": "⤢ Aba",
       "hd.tabTitle": "Abrir em uma aba inteira (sem limite de altura)",
       "hd.window": "⧉ Janela",
@@ -418,7 +418,7 @@
 
     fr: {
       "app.subtitle": "Modifie les requêtes <code>fetch</code> / <code>XHR</code> sortantes pour les URL de votre choix.",
-      "app.fullTitle": "Inflight : paramètres",
+      "app.fullTitle": "Hold My Request : paramètres",
       "hd.tab": "⤢ Onglet",
       "hd.tabTitle": "Ouvrir dans un onglet complet (sans limite de hauteur)",
       "hd.window": "⧉ Fenêtre",
@@ -516,7 +516,7 @@
 
     ja: {
       "app.subtitle": "指定した URL への <code>fetch</code> / <code>XHR</code> リクエストを書き換えます。",
-      "app.fullTitle": "Inflight：設定",
+      "app.fullTitle": "Hold My Request：設定",
       "hd.tab": "⤢ タブ",
       "hd.tabTitle": "タブで開く（高さの制限なし）",
       "hd.window": "⧉ ウィンドウ",
@@ -614,7 +614,7 @@
 
     zh: {
       "app.subtitle": "修改发往指定 URL 的 <code>fetch</code> / <code>XHR</code> 请求。",
-      "app.fullTitle": "Inflight：设置",
+      "app.fullTitle": "Hold My Request：设置",
       "hd.tab": "⤢ 标签页",
       "hd.tabTitle": "在完整标签页中打开（不限高度）",
       "hd.window": "⧉ 窗口",
@@ -712,7 +712,7 @@
 
     en: {
       "app.subtitle": "Modifies outgoing <code>fetch</code> / <code>XHR</code> requests for the URLs you choose.",
-      "app.fullTitle": "Inflight: settings",
+      "app.fullTitle": "Hold My Request: settings",
       "hd.tab": "⤢ Tab",
       "hd.tabTitle": "Open in a full tab (no height limit)",
       "hd.window": "⧉ Window",
