@@ -1,11 +1,11 @@
 # Chrome Web Store listing
 
-Text to paste into the Developer Dashboard. Upload `dist/inflight-<version>.zip` built by
+Text to paste into the Developer Dashboard. Upload `dist/hold-my-request-<version>.zip` built by
 `scripts/build-zip.ps1`.
 
 ## Store listing
 
-**Name** (from the manifest): Inflight: Edit API Requests & Responses
+**Name** (from the manifest): Hold My Request: Intercept & Edit API Calls
 
 **Category:** Developer Tools
 
@@ -18,7 +18,7 @@ Change outgoing fetch/XHR requests and their responses (query, headers, body, st
 
 **Description:**
 
-Inflight lets you change what a web page sends to your API and what it gets back, without touching the app's
+Hold My Request lets you change what a web page sends to your API and what it gets back, without touching the app's
 code or setting up a proxy.
 
 Create a rule for a URL (plain text or a regular expression) and pick what to change:
@@ -37,29 +37,29 @@ Available in English, Polish, German, Spanish, Portuguese, French, Japanese and 
 
 If the extension saves you time, you can support its development at https://ko-fi.com/pikej
 
-**Privacy policy URL:** https://github.com/pklejnowski/ChromeWebStorePrivacy/blob/main/inflight/privacy-policy.md
+**Privacy policy URL:** https://github.com/pklejnowski/ChromeWebStorePrivacy/blob/main/hold-my-request/privacy-policy.md
 (a copy of `PRIVACY.md`: update both together).
 
 **Screenshots** (1280×800, in `store/screenshots/`, upload in this order):
 
-1. `inflight-1.png`: the rule list with sample rules.
-2. `inflight-2.png`: request changes (query, headers, merged JSON body).
-3. `inflight-3.png`: response changes (status 500, replaced body).
-4. `inflight-4.png`: the manual edit window on a page.
+1. `hold-my-request-1.png`: the rule list with sample rules.
+2. `hold-my-request-2.png`: request changes (query, headers, merged JSON body).
+3. `hold-my-request-3.png`: response changes (status 500, replaced body).
+4. `hold-my-request-4.png`: the manual edit window on a page.
 
 ## Polish listing
 
 In the Store listing tab, add the language "Polish" and fill it in. The name and summary come from
 `_locales/pl/messages.json`.
 
-**Nazwa:** Inflight: edycja requestów i odpowiedzi API
+**Nazwa:** Hold My Request: przechwytuj i edytuj wywołania API
 
 **Krótki opis** (z manifestu): Zmienia wychodzące requesty fetch/XHR i ich odpowiedzi (query, nagłówki, body, status)
 dla wskazanych URL-i. Do testów własnego API.
 
 **Opis:**
 
-Inflight pozwala zmienić to, co strona wysyła do Twojego API i co od niego dostaje. Bez zmian w kodzie aplikacji i bez konfigurowania proxy.
+Hold My Request pozwala zmienić to, co strona wysyła do Twojego API i co od niego dostaje. Bez zmian w kodzie aplikacji i bez konfigurowania proxy.
 
 Utwórz regułę dla adresu URL (zwykły tekst albo wyrażenie regularne) i wybierz, co zmienić:
 
@@ -70,12 +70,12 @@ Utwórz regułę dla adresu URL (zwykły tekst albo wyrażenie regularne) i wyb
 
 Włącz ręczną edycję, a przy każdym pasującym requeście na stronie pojawi się okno. Możesz w nim poprawić URL, nagłówki i body tego jednego wywołania przed wysłaniem albo odpowiedź, zanim trafi do aplikacji. Wartości ustawione przez regułę są podświetlone. To szybki sposób na sprawdzenie wielu wariantów requestu.
 
-Działa z requestami wysyłanymi przez fetch i XMLHttpRequest. Reguły są zapisane tylko w Twojej przeglądarce. Interfejs po polsku i angielsku.
+Działa z requestami wysyłanymi przez fetch i XMLHttpRequest. Reguły są zapisane tylko w Twojej przeglądarce. Interfejs po polsku, angielsku, niemiecku, hiszpańsku, portugalsku, francusku, japońsku i chińsku.
 
 Jeśli rozszerzenie oszczędza Ci czas, możesz wesprzeć jego rozwój: https://ko-fi.com/pikej
 
-**Zrzuty ekranu** (1280×800, w `store/screenshots/`, w tej kolejności): `inflight-pl-1.png`, `inflight-pl-2.png`,
-`inflight-pl-3.png`, `inflight-pl-4.png`.
+**Zrzuty ekranu** (1280×800, w `store/screenshots/`, w tej kolejności): `hold-my-request-pl-1.png`, `hold-my-request-pl-2.png`,
+`hold-my-request-pl-3.png`, `hold-my-request-pl-4.png`.
 
 ## Privacy practices tab
 

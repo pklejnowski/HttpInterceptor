@@ -1,4 +1,4 @@
-# Inflight
+# Hold My Request
 
 Rozszerzenie Chrome do modyfikowania wychodzących requestów **przed wysłaniem** —
 przydatne do testowania własnego endpointu API. Pozwala na podstawie wzorca URL
@@ -159,11 +159,14 @@ rozszerzenie, i użyj przycisków, by wysłać przykładowe `fetch`/`XHR`. W kon
 
 ## Publikacja w Chrome Web Store
 
-1. `powershell -ExecutionPolicy Bypass -File scripts/build-zip.ps1` tworzy `dist/inflight-<wersja>.zip`
+1. `powershell -ExecutionPolicy Bypass -File scripts/build-zip.ps1` tworzy `dist/hold-my-request-<wersja>.zip`
    z samymi plikami rozszerzenia.
-2. Teksty do formularza sklepu (opis, single purpose, uzasadnienia uprawnień) są w `store/listing.md`.
-3. Polityka prywatności: `PRIVACY.md`. Publiczna kopia, podlinkowana w sklepie, leży w repo
-   [ChromeWebStorePrivacy](https://github.com/pklejnowski/ChromeWebStorePrivacy/blob/main/inflight/privacy-policy.md).
+2. `node scripts/store-shots.mjs` odświeża zrzuty do sklepu (`store/screenshots/`, po angielsku i po polsku).
+   Wczytuje rozszerzenie do Chromium z Playwright, więc wymaga Playwright z pobraną przeglądarką Chromium.
+   Teksty na zrzutach i przykładowe reguły są w samym skrypcie.
+3. Teksty do formularza sklepu (opis, single purpose, uzasadnienia uprawnień) są w `store/listing.md`.
+4. Polityka prywatności: `PRIVACY.md`. Publiczna kopia, podlinkowana w sklepie, leży w repo
+   [ChromeWebStorePrivacy](https://github.com/pklejnowski/ChromeWebStorePrivacy/blob/main/hold-my-request/privacy-policy.md).
    Po zmianie aktualizuj oba pliki.
 
 Przed każdą kolejną wersją podbij `version` w `manifest.json`.
