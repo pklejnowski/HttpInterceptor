@@ -9,7 +9,9 @@ Text to paste into the Developer Dashboard. Upload `dist/inflight-<version>.zip`
 
 **Category:** Developer Tools
 
-**Language:** English (Polish comes from `_locales/pl`)
+**Language:** English (Polish, German, Spanish, Portuguese (Brazil), French, Japanese and Chinese (Simplified)
+come from `_locales/pl`, `_locales/de`, `_locales/es`, `_locales/pt_BR`, `_locales/fr`, `_locales/ja` and
+`_locales/zh_CN`)
 
 **Summary** (from the manifest, max 132 characters):
 Change outgoing fetch/XHR requests and their responses (query, headers, body, status) for chosen URLs. For testing your own API.
@@ -31,7 +33,7 @@ and body of that one call before it is sent, or the response before the app gets
 are highlighted. This is handy for trying many variants of a request quickly.
 
 Works with requests the page makes through fetch and XMLHttpRequest. Rules are stored only in your browser.
-Available in English and Polish.
+Available in English, Polish, German, Spanish, Portuguese, French, Japanese and Chinese.
 
 If the extension saves you time, you can support its development at https://ko-fi.com/pikej
 

@@ -1,0 +1,17 @@
+{
+  "extName": {
+    "message": "Inflight：API のリクエストとレスポンスを編集"
+  },
+  "extDescription": {
+    "message": "指定した URL への fetch/XHR リクエストとそのレスポンス（クエリ、ヘッダー、ボディ、ステータス）を書き換えます。自分の API のテスト用です。"
+  },
+  "actionTitle": {
+    "message": "Inflight"
+  },
+  "actionActive": {
+    "message": "Inflight：有効（ルール実行中）"
+  },
+  "actionInactive": {
+    "message": "Inflight：無効"
+  }
+}

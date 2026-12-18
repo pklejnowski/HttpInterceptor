@@ -1,0 +1,17 @@
+{
+  "extName": {
+    "message": "Inflight : modifier requêtes et réponses API"
+  },
+  "extDescription": {
+    "message": "Modifie les requêtes fetch/XHR et leurs réponses (query, en-têtes, body, statut) des URL choisies. Pour tester votre API."
+  },
+  "actionTitle": {
+    "message": "Inflight"
+  },
+  "actionActive": {
+    "message": "Inflight : actif (les règles s’appliquent)"
+  },
+  "actionInactive": {
+    "message": "Inflight : inactif"
+  }
+}

@@ -75,9 +75,12 @@ w formacie JSON.
    instalacją.
 
 Lista języków w nagłówku popupu zmienia język panelu i okna edycji na stronie.
-Domyślny jest angielski, a wybór jest zapamiętywany. Nowy język dodajesz w dwóch
-miejscach: wpis w `LANGUAGES` i słownik w `STRINGS` w `i18n.js` oraz słownik w
-`TEXT` w `interceptor.js`. Brakujące teksty pokazują się po angielsku.
+Dostępne są: angielski, polski, niemiecki, hiszpański, portugalski (Brazylia),
+francuski, japoński i chiński uproszczony. Domyślny jest angielski, a wybór jest zapamiętywany. Nowy
+język dodajesz w trzech miejscach: wpis w `LANGUAGES` i słownik w `STRINGS`
+w `i18n.js` (oraz liczba mnoga w `changes()`), słownik w `TEXT` w `interceptor.js`
+i katalog w `_locales` z nazwą i opisem do Chrome Web Store. Brakujące teksty
+pokazują się po angielsku.
 
 Globalny przełącznik u góry popupu włącza/wyłącza wszystkie reguły naraz; każda
 reguła ma też własny przełącznik.
